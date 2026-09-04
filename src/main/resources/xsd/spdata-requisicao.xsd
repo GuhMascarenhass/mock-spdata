@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="gts"
+           xmlns:gts="gts"
+           elementFormDefault="unqualified">
+
+  <xs:element name="RecebeRequisicaoSpdata">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Operacao">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="solicitacao">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="acao" type="xs:string"/>
+                    <xs:element name="ato" type="xs:int" minOccurs="0"/>
+                    <xs:element name="id_solicitacao" type="xs:long"/>
+                    <xs:element name="local_atendimento" type="xs:string"/>
+                    <xs:element name="id_paciente" type="xs:int"/>
+                    <xs:element name="nome_paciente" type="xs:string"/>
+                    <xs:element name="data_nascimento" type="xs:string"/>
+                    <xs:element name="sexo" type="xs:string"/>
+                    <xs:element name="nome_mae" type="xs:string" minOccurs="0"/>
+                    <xs:element name="bloco" type="xs:string" minOccurs="0"/>
+                    <xs:element name="acomodacao" type="xs:string" minOccurs="0"/>
+                    <xs:element name="leito" type="xs:string" minOccurs="0"/>
+                    <xs:element name="crm_medico" type="xs:int"/>
+                    <xs:element name="nome_medico" type="xs:string"/>
+                    <xs:element name="ufmedico" type="xs:string" minOccurs="0"/>
+                    <xs:element name="convenio" type="xs:short"/>
+                    <xs:element name="unidade" type="xs:short" minOccurs="0"/>
+                    <xs:element name="exames" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="acao" type="xs:string"/>
+                          <xs:element name="id_lanc_exame" type="xs:double"/>
+                          <xs:element name="codigo_exame" type="xs:string"/>
+                          <xs:element name="obs_exame" type="xs:string" minOccurs="0"/>
+                          <xs:element name="urgencia" type="xs:string"/>
+                          <xs:element name="codigo_material" type="xs:short"/>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="valor" type="xs:string" use="required"/>
+            <xs:attribute name="sistema" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="operacao">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="codigo" type="xs:int"/>
+        <xs:element name="mensagem" type="xs:string"/>
+      </xs:sequence>
+      <xs:attribute name="valor" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

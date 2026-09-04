@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Consulta de Resultados</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+
+        input {
+            padding: 8px;
+            width: 250px;
+        }
+
+        button {
+            padding: 8px 15px;
+            margin-left: 5px;
+        }
+
+        #resultado {
+            margin-top: 30px;
+        }
+
+        pre {
+            background: #222;
+            color: #fff;
+            padding: 20px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Consulta de Resultados</h1>
+
+<input
+    id="idExterno"
+    type="text"
+    placeholder="ID Externo">
+
+<button onclick="consultarResultados()">
+    Consultar
+</button>
+
+<div id="resultado"></div>
+
+<script>
+
+async function consultarResultados() {
+
+    const idExterno =
+        document.getElementById("idExterno").value;
+
+    const resultado =
+        document.getElementById("resultado");
+
+    resultado.innerHTML = "Consultando...";
+
+    try {
+
+        const response = await fetch(
+            "/mock/resultados/" +
+            encodeURIComponent(idExterno)
+        );
+
+        const texto =
+            await response.text();
+
+        if (!response.ok) {
+
+            resultado.innerHTML =
+                "<pre>" +
+                escaparHtml(texto) +
+                "</pre>";
+
+            return;
+        }
+
+        resultado.innerHTML =
+            "<h2>Resposta do Nobilis</h2>" +
+            "<pre>" +
+            escaparHtml(texto) +
+            "</pre>";
+
+    } catch (erro) {
+
+        resultado.innerHTML =
+            "<pre>Erro: " +
+            escaparHtml(erro.message) +
+            "</pre>";
+    }
+}
+
+
+function escaparHtml(texto) {
+
+    return texto
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+</script>
+
+</body>
+
+</html>

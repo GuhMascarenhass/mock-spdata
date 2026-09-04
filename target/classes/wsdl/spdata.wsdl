@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                  xmlns:gts="gts"
+                  targetNamespace="gts">
+  <wsdl:types>
+    <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="gts"
+           xmlns:gts="gts"
+           elementFormDefault="unqualified">
+
+  <xs:element name="RecebeRequisicaoSpdata">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Operacao">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="solicitacao">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="acao" type="xs:string"/>
+                    <xs:element name="ato" type="xs:int" minOccurs="0"/>
+                    <xs:element name="id_solicitacao" type="xs:long"/>
+                    <xs:element name="local_atendimento" type="xs:string"/>
+                    <xs:element name="id_paciente" type="xs:int"/>
+                    <xs:element name="nome_paciente" type="xs:string"/>
+                    <xs:element name="data_nascimento" type="xs:string"/>
+                    <xs:element name="sexo" type="xs:string"/>
+                    <xs:element name="nome_mae" type="xs:string" minOccurs="0"/>
+                    <xs:element name="bloco" type="xs:string" minOccurs="0"/>
+                    <xs:element name="acomodacao" type="xs:string" minOccurs="0"/>
+                    <xs:element name="leito" type="xs:string" minOccurs="0"/>
+                    <xs:element name="crm_medico" type="xs:int"/>
+                    <xs:element name="nome_medico" type="xs:string"/>
+                    <xs:element name="ufmedico" type="xs:string" minOccurs="0"/>
+                    <xs:element name="convenio" type="xs:short"/>
+                    <xs:element name="unidade" type="xs:short" minOccurs="0"/>
+                    <xs:element name="exames" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="acao" type="xs:string"/>
+                          <xs:element name="id_lanc_exame" type="xs:double"/>
+                          <xs:element name="codigo_exame" type="xs:string"/>
+                          <xs:element name="obs_exame" type="xs:string" minOccurs="0"/>
+                          <xs:element name="urgencia" type="xs:string"/>
+                          <xs:element name="codigo_material" type="xs:short"/>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="valor" type="xs:string" use="required"/>
+            <xs:attribute name="sistema" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="operacao">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="codigo" type="xs:int"/>
+        <xs:element name="mensagem" type="xs:string"/>
+      </xs:sequence>
+      <xs:attribute name="valor" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
+
+  </wsdl:types>
+  <wsdl:message name="RecebeRequisicaoSpdataRequest">
+    <wsdl:part name="parameters" element="gts:RecebeRequisicaoSpdata"/>
+  </wsdl:message>
+  <wsdl:message name="RecebeRequisicaoSpdataResponse">
+    <wsdl:part name="parameters" element="gts:operacao"/>
+  </wsdl:message>
+  <wsdl:portType name="SpdataRecebeRequisicaoPort">
+    <wsdl:operation name="RecebeRequisicaoSpdata">
+      <wsdl:input message="gts:RecebeRequisicaoSpdataRequest"/>
+      <wsdl:output message="gts:RecebeRequisicaoSpdataResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="SpdataRecebeRequisicaoSoapBinding" type="gts:SpdataRecebeRequisicaoPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="RecebeRequisicaoSpdata">
+      <soap:operation soapAction=""/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="SpdataRecebeRequisicaoService">
+    <wsdl:port name="SpdataRecebeRequisicaoPort" binding="gts:SpdataRecebeRequisicaoSoapBinding">
+      <soap:address location="http://localhost:8081/ws/spdata"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

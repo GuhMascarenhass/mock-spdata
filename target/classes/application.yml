@@ -1,0 +1,21 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: mock-spdata
+
+spdata:
+  expected-password: "123456789725d2f64ee57c3972eb42e07f99d06c"
+  expected-cnpj: "46193530000102"
+  strict-cnpj: false
+  # Mantidos apenas como configuração compatível com o requisito do MOCK.
+  # Conforme solicitado, hash/PDF/assinatura não são validados.
+  validate-hash: false
+  validate-signature: false
+  mode: SUCCESS
+
+logging:
+  level:
+    br.com.mock.spdata: INFO
+    org.springframework.ws.server.MessageTracing: DEBUG

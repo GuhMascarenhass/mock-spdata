@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock SPDATA - Solicitação de Exames</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 28px;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f6f8;
+            color: #212529;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 { margin: 0 0 8px; }
+        .subtitle { color: #6c757d; margin-bottom: 24px; }
+        .card {
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+        h2 {
+            margin: 0 0 18px;
+            font-size: 19px;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 10px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .field { display: flex; flex-direction: column; }
+        .field.full { grid-column: 1 / -1; }
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .required { color: #dc3545; }
+        input, select, textarea {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 14px;
+            background: #fff;
+        }
+        textarea { min-height: 90px; resize: vertical; }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #80bdff;
+            box-shadow: 0 0 0 2px rgba(0,123,255,.1);
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        button {
+            border: 0;
+            border-radius: 5px;
+            padding: 10px 18px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .primary { background: #0d6efd; color: #fff; }
+        .secondary { background: #6c757d; color: #fff; }
+        .danger { background: #dc3545; color: #fff; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 8px;
+            text-align: left;
+            vertical-align: middle;
+        }
+        th { background: #f1f3f5; font-size: 13px; }
+        td input, td select { min-width: 90px; }
+        .status {
+            display: none;
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        .status.show { display: block; }
+        .success { background: #d1e7dd; color: #0f5132; }
+        .error { background: #f8d7da; color: #842029; }
+        .info { background: #cff4fc; color: #055160; }
+        pre {
+            background: #212529;
+            color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow: auto;
+            max-height: 520px;
+            font-size: 12px;
+            line-height: 1.45;
+        }
+        .endpoint {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+        @media (max-width: 1000px) {
+            .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 650px) {
+            body { padding: 14px; }
+            .grid { grid-template-columns: 1fr; }
+            .field.full { grid-column: auto; }
+            .endpoint { grid-template-columns: 1fr; }
+            table { display: block; overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Mock SPDATA - Solicitação de Exames</h1>
+    <div class="subtitle">
+        Formulário para montagem e envio da requisição SOAP RecebeRequisicaoSpdata.
+    </div>
+
+    <div class="card">
+        <h2>Configuração</h2>
+        <div class="endpoint">
+            <div class="field">
+                <label for="endpoint">Endpoint SOAP</label>
+                <input id="endpoint" value="/ws">
+            </div>
+            <button type="button" class="secondary" onclick="usarEndpointAtual()">Usar origem atual</button>
+        </div>
+    </div>
+
+    <form id="formulario">
+        <div class="card">
+            <h2>Solicitação</h2>
+            <div class="grid">
+                <div class="field">
+                    <label for="acao">Ação <span class="required">*</span></label>
+                    <select id="acao" required>
+                        <option value="I">I - Inclusão</option>
+                        <option value="A">A - Alteração</option>
+                        <option value="E">E - Exclusão</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="ato">Ato</label>
+                    <input id="ato" type="number" placeholder="Ex.: 8">
+                </div>
+
+                <div class="field">
+                    <label for="id_solicitacao">ID da solicitação <span class="required">*</span></label>
+                    <input id="id_solicitacao" type="number" required>
+                </div>
+
+                <div class="field">
+                    <label for="local_atendimento">Local de atendimento <span class="required">*</span></label>
+                    <input id="local_atendimento" required>
+                </div>
+
+                <div class="field">
+                    <label for="id_paciente">ID do paciente <span class="required">*</span></label>
+                    <input id="id_paciente" type="number" required>
+                </div>
+
+                <div class="field">
+                    <label for="nome_paciente">Nome do paciente <span class="required">*</span></label>
+                    <input id="nome_paciente" maxlength="70" required>
+                </div>
+
+                <div class="field">
+                    <label for="data_nascimento">Data de nascimento <span class="required">*</span></label>
+                    <input id="data_nascimento" type="date" required>
+                </div>
+
+                <div class="field">
+                    <label for="sexo">Sexo <span class="required">*</span></label>
+                    <input id="sexo" maxlength="20" required>
+                </div>
+
+                <div class="field">
+                    <label for="nome_mae">Nome da mãe</label>
+                    <input id="nome_mae" maxlength="70">
+                </div>
+
+                <div class="field">
+                    <label for="bloco">Bloco</label>
+                    <input id="bloco" maxlength="70">
+                </div>
+
+                <div class="field">
+                    <label for="acomodacao">Acomodação</label>
+                    <input id="acomodacao" maxlength="70">
+                </div>
+
+                <div class="field">
+                    <label for="leito">Leito</label>
+                    <input id="leito" maxlength="10">
+                </div>
+
+                <div class="field">
+                    <label for="crm_medico">CRM do médico <span class="required">*</span></label>
+                    <input id="crm_medico" type="number" required>
+                </div>
+
+                <div class="field">
+                    <label for="nome_medico">Nome do médico <span class="required">*</span></label>
+                    <input id="nome_medico" maxlength="70" required>
+                </div>
+
+                <div class="field">
+                    <label for="ufmedico">UF do médico</label>
+                    <input id="ufmedico" maxlength="2">
+                </div>
+
+                <div class="field">
+                    <label for="convenio">Convênio <span class="required">*</span></label>
+                    <input id="convenio" type="number" required>
+                </div>
+
+                <div class="field">
+                    <label for="unidade">Unidade</label>
+                    <input id="unidade" type="number">
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Exames</h2>
+            <div class="actions">
+                <button type="button" class="secondary" onclick="adicionarExame()">Adicionar exame</button>
+            </div>
+
+            <table id="tabelaExames">
+                <thead>
+                    <tr>
+                        <th>Ação</th>
+                        <th>ID lançamento</th>
+                        <th>Código</th>
+                        <th>Observação</th>
+                        <th>Urgência</th>
+                        <th>Código material</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <div class="actions">
+                <button type="submit" class="primary">Gerar SOAP</button>
+                <button type="button" class="secondary" onclick="enviarSOAP()">Enviar SOAP</button>
+                <button type="button" class="danger" onclick="limparTudo()">Limpar</button>
+            </div>
+
+            <div id="status" class="status"></div>
+
+            <h2 style="margin-top:20px;">SOAP Request</h2>
+            <pre id="soapRequest"></pre>
+
+            <h2 style="margin-top:20px;">SOAP Response</h2>
+            <pre id="soapResponse"></pre>
+        </div>
+    </form>
+</div>
+
+<script>
+    const NS_SOAP = "http://schemas.xmlsoap.org/soap/envelope/";
+    const NS_GTS = "gts";
+
+    function valor(id) {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : "";
+    }
+
+    function esc(value) {
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&apos;");
+    }
+
+    function tag(nome, value) {
+        return value === "" ? `<${nome}></${nome}>` :
+            `<${nome}>${esc(value)}</${nome}>`;
+    }
+
+    function adicionarExame(dados = {}) {
+        const tbody = document.querySelector("#tabelaExames tbody");
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>
+                <select class="ex-acao">
+                    <option value="I" ${dados.acao === "I" || !dados.acao ? "selected" : ""}>I</option>
+                    <option value="A" ${dados.acao === "A" ? "selected" : ""}>A</option>
+                    <option value="E" ${dados.acao === "E" ? "selected" : ""}>E</option>
+                </select>
+            </td>
+            <td><input class="ex-id" type="number" value="${esc(dados.id_lanc_exame || "")}"></td>
+            <td><input class="ex-codigo" maxlength="4" value="${esc(dados.codigo_exame || "")}"></td>
+            <td><input class="ex-obs" value="${esc(dados.obs_exame || "")}"></td>
+            <td>
+                <select class="ex-urgencia">
+                    <option value="T" ${dados.urgencia === "T" ? "selected" : ""}>T - Urgente</option>
+                    <option value="F" ${dados.urgencia === "F" || !dados.urgencia ? "selected" : ""}>F - Não urgente</option>
+                </select>
+            </td>
+            <td><input class="ex-material" type="number" value="${esc(dados.codigo_material || "")}"></td>
+            <td><button type="button" class="danger" onclick="this.closest('tr').remove()">Remover</button></td>
+        `;
+
+        tbody.appendChild(tr);
+    }
+
+    function coletarExames() {
+        return [...document.querySelectorAll("#tabelaExames tbody tr")].map(tr => ({
+            acao: tr.querySelector(".ex-acao").value,
+            id_lanc_exame: tr.querySelector(".ex-id").value.trim(),
+            codigo_exame: tr.querySelector(".ex-codigo").value.trim(),
+            obs_exame: tr.querySelector(".ex-obs").value.trim(),
+            urgencia: tr.querySelector(".ex-urgencia").value,
+            codigo_material: tr.querySelector(".ex-material").value.trim()
+        }));
+    }
+
+    function gerarSOAP() {
+        const exames = coletarExames();
+
+        let examesXml = "";
+
+        exames.forEach(exame => {
+            examesXml += `
+<exames>
+${tag("acao", exame.acao)}
+${tag("id_lanc_exame", exame.id_lanc_exame)}
+${tag("codigo_exame", exame.codigo_exame)}
+${tag("obs_exame", exame.obs_exame)}
+${tag("urgencia", exame.urgencia)}
+${tag("codigo_material", exame.codigo_material)}
+</exames>`;
+        });
+
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope
+    xmlns:soapenv="${NS_SOAP}"
+    xmlns:gts="${NS_GTS}">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <gts:RecebeRequisicaoSpdata>
+            <Operacao valor="solicitacao" sistema="spdata sgh">
+                <solicitacao>
+                    ${tag("acao", valor("acao"))}
+                    ${tag("ato", valor("ato"))}
+                    ${tag("id_solicitacao", valor("id_solicitacao"))}
+                    ${tag("local_atendimento", valor("local_atendimento"))}
+                    ${tag("id_paciente", valor("id_paciente"))}
+                    ${tag("nome_paciente", valor("nome_paciente"))}
+                    ${tag("data_nascimento", formatarData(valor("data_nascimento")))}
+                    ${tag("sexo", valor("sexo"))}
+                    ${tag("nome_mae", valor("nome_mae"))}
+                    ${tag("bloco", valor("bloco"))}
+                    ${tag("acomodacao", valor("acomodacao"))}
+                    ${tag("leito", valor("leito"))}
+                    ${tag("crm_medico", valor("crm_medico"))}
+                    ${tag("nome_medico", valor("nome_medico"))}
+                    ${tag("ufmedico", valor("ufmedico"))}
+                    ${tag("convenio", valor("convenio"))}
+                    ${tag("unidade", valor("unidade"))}
+                    ${examesXml}
+                </solicitacao>
+            </Operacao>
+        </gts:RecebeRequisicaoSpdata>
+    </soapenv:Body>
+</soapenv:Envelope>`;
+    }
+
+    function formatarData(data) {
+        if (!data) return "";
+        const [ano, mes, dia] = data.split("-");
+        return `${dia}/${mes}/${ano}`;
+    }
+
+    function setStatus(texto, tipo) {
+        const status = document.getElementById("status");
+        status.textContent = texto;
+        status.className = "status show " + tipo;
+    }
+
+    document.getElementById("formulario").addEventListener("submit", event => {
+        event.preventDefault();
+
+        if (!event.target.checkValidity()) {
+            event.target.reportValidity();
+            return;
+        }
+
+        const xml = gerarSOAP();
+        document.getElementById("soapRequest").textContent = xml;
+        setStatus("SOAP Request gerado.", "info");
+    });
+
+    async function enviarSOAP() {
+        const form = document.getElementById("formulario");
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const xml = gerarSOAP();
+        const endpoint = valor("endpoint");
+
+        document.getElementById("soapRequest").textContent = xml;
+        setStatus("Enviando requisição SOAP...", "info");
+
+        try {
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "text/xml; charset=utf-8",
+                    "SOAPAction": "RecebeRequisicaoSpdata"
+                },
+                body: xml
+            });
+
+            const responseText = await response.text();
+            document.getElementById("soapResponse").textContent = responseText;
+
+            if (!response.ok) {
+                setStatus(`HTTP ${response.status}. O endpoint recusou a requisição.`, "error");
+                return;
+            }
+
+            setStatus(`Requisição SOAP enviada. HTTP ${response.status}.`, "success");
+        } catch (error) {
+            document.getElementById("soapResponse").textContent = "";
+            setStatus(
+                "Não foi possível enviar a requisição SOAP.\n" + error.message,
+                "error"
+            );
+        }
+    }
+
+    function usarEndpointAtual() {
+        document.getElementById("endpoint").value =
+            window.location.origin + "/ws/RecebeRequisicaoSpdata";
+    }
+
+    function limparTudo() {
+        document.getElementById("formulario").reset();
+        document.querySelector("#tabelaExames tbody").innerHTML = "";
+        document.getElementById("soapRequest").textContent = "";
+        document.getElementById("soapResponse").textContent = "";
+        document.getElementById("status").className = "status";
+        adicionarExame();
+    }
+
+    adicionarExame({
+        acao: "I",
+        id_lanc_exame: "1",
+        codigo_exame: "FERO",
+        urgencia: "T",
+        codigo_material: "13"
+    });
+</script>
+</body>
+</html>

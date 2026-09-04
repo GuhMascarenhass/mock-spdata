@@ -1,0 +1,17 @@
+br\com\mock\spdata\validation\ResultadoValidator.class
+br\com\mock\spdata\model\ItemExame.class
+br\com\mock\spdata\ws\RecebeRequisicaoSpdataEndpoint.class
+br\com\mock\spdata\config\SpdataProperties.class
+br\com\mock\spdata\model\ExameResultado.class
+br\com\mock\spdata\model\RetornoResultados.class
+br\com\mock\spdata\model\Solicitacao.class
+br\com\mock\spdata\config\SoapFaultConfig.class
+br\com\mock\spdata\config\SpdataProperties$SimulationMode.class
+br\com\mock\spdata\model\Resultado.class
+br\com\mock\spdata\cliente\SafiraClient$1.class
+br\com\mock\spdata\cliente\SafiraClient.class
+br\com\mock\spdata\util\XmlUtil.class
+br\com\mock\spdata\validation\SolicitacaoValidator.class
+br\com\mock\spdata\service\SolicitacaoService.class
+br\com\mock\spdata\model\ExameErro.class
+br\com\mock\spdata\model\ExameSolicitacao.class

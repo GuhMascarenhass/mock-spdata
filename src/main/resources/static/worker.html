@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock SPDATA - Dados do Worker</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 28px;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f6f8;
+            color: #212529;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+        }
+
+        .subtitle {
+            color: #6c757d;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        h2 {
+            margin: 0 0 18px;
+            font-size: 19px;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: 0;
+            border-radius: 5px;
+            padding: 10px 18px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .primary {
+            background: #0d6efd;
+            color: #fff;
+        }
+
+        .secondary {
+            background: #6c757d;
+            color: #fff;
+        }
+
+        .danger {
+            background: #dc3545;
+            color: #fff;
+        }
+
+        .status {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+
+        .success {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .info {
+            background: #cff4fc;
+            color: #055160;
+        }
+
+        pre {
+            background: #212529;
+            color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow: auto;
+            max-height: 620px;
+            font-size: 12px;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .endpoint {
+            font-family: Consolas, "Courier New", monospace;
+            background: #f1f3f5;
+            padding: 10px;
+            border-radius: 5px;
+            word-break: break-all;
+        }
+
+        .empty {
+            color: #6c757d;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1>Mock SPDATA - Dados do Worker</h1>
+
+    <div class="subtitle">
+        Tela de monitoramento do último payload recebido pelo Worker.
+    </div>
+
+    <div class="card">
+        <h2>Endpoint de recebimento</h2>
+
+        <div class="endpoint">
+            POST /mock/worker/receber
+        </div>
+
+        <p>
+            O Worker deve enviar o conteúdo no corpo da requisição.
+            O servidor mantém somente a última mensagem recebida em memória.
+        </p>
+
+        <div class="actions">
+            <button
+                type="button"
+                class="primary"
+                onclick="buscarAgora()">
+                Atualizar agora
+            </button>
+
+            <button
+                type="button"
+                class="secondary"
+                onclick="alternarAtualizacao(this)">
+                Pausar atualização
+            </button>
+
+            <button
+                type="button"
+                class="danger"
+                onclick="limparDados()">
+                Limpar
+            </button>
+        </div>
+
+        <div id="status" class="status info">
+            Aguardando dados do Worker...
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Informações da mensagem</h2>
+
+        <div class="grid">
+            <div class="field">
+                <label>Recebido em</label>
+                <input id="receivedAt" readonly>
+            </div>
+
+            <div class="field">
+                <label>Content-Type</label>
+                <input id="contentType" readonly>
+            </div>
+
+            <div class="field">
+                <label>Endereço de origem</label>
+                <input id="remoteAddress" readonly>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Payload recebido do Worker</h2>
+        <pre id="payload" class="empty">Nenhum dado recebido.</pre>
+    </div>
+</div>
+
+<script>
+    let timer = null;
+    let atualizacaoAtiva = true;
+
+    async function buscarAgora() {
+        const status = document.getElementById("status");
+
+        try {
+            const response = await fetch("/mock/worker/ultimo", {
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    "HTTP " + response.status
+                );
+            }
+
+            const dados = await response.json();
+
+            document.getElementById("receivedAt").value =
+                dados.receivedAt || "";
+
+            document.getElementById("contentType").value =
+                dados.contentType || "";
+
+            document.getElementById("remoteAddress").value =
+                dados.remoteAddress || "";
+
+            const payload =
+                document.getElementById("payload");
+
+            if (dados.payload) {
+                payload.textContent = dados.payload;
+                payload.classList.remove("empty");
+
+                status.textContent =
+                    "Dados do Worker recebidos.";
+                status.className =
+                    "status success";
+            } else {
+                payload.textContent =
+                    "Nenhum dado recebido.";
+                payload.classList.add("empty");
+
+                status.textContent =
+                    "Aguardando dados do Worker...";
+                status.className =
+                    "status info";
+            }
+        } catch (erro) {
+            status.textContent =
+                "Erro ao consultar os dados do Worker: " +
+                erro.message;
+
+            status.className =
+                "status error";
+        }
+    }
+
+    function alternarAtualizacao(botao) {
+
+        if (atualizacaoAtiva) {
+            clearInterval(timer);
+            atualizacaoAtiva = false;
+            botao.textContent =
+                "Retomar atualização";
+        } else {
+            iniciarAtualizacao();
+            botao.textContent =
+                "Pausar atualização";
+        }
+    }
+
+    function iniciarAtualizacao() {
+        clearInterval(timer);
+        atualizacaoAtiva = true;
+        buscarAgora();
+
+        timer = setInterval(
+            buscarAgora,
+            1000
+        );
+    }
+
+    async function limparDados() {
+        try {
+            const response = await fetch(
+                "/mock/worker/ultimo",
+                {
+                    method: "DELETE"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    "HTTP " + response.status
+                );
+            }
+
+            await buscarAgora();
+        } catch (erro) {
+            const status =
+                document.getElementById("status");
+
+            status.textContent =
+                "Erro ao limpar os dados: " +
+                erro.message;
+
+            status.className =
+                "status error";
+        }
+    }
+
+    iniciarAtualizacao();
+</script>
+
+</body>
+</html>
